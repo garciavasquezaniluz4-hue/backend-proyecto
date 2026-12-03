@@ -1,0 +1,60 @@
+// Esquema de la base de datos (Prisma 7)
+// Tablas: Producto, Carrito, Usuario, Pedido y DetallePedido.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Producto {
+  id       Int              @id @default(autoincrement())
+  nombre   String
+  precio   Float
+  carrito  Carrito[]
+  detalles DetallePedido[]
+}
+
+model Carrito {
+  id          Int      @id @default(autoincrement())
+  producto_id Int
+  cantidad    Int      @default(1)
+  producto    Producto @relation(fields: [producto_id], references: [id], onDelete: Cascade)
+
+  @@index([producto_id])
+}
+
+model Usuario {
+  id      Int      @id @default(autoincrement())
+  nombre  String
+  email   String   @unique
+  pedidos Pedido[]
+}
+
+model Pedido {
+  id         Int             @id @default(autoincrement())
+  usuario_id Int
+  total      Float           @default(0)
+  estado     String          @default("pendiente")
+  creadoEn   DateTime        @default(now())
+  usuario    Usuario         @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  detalles   DetallePedido[]
+
+  @@index([usuario_id])
+}
+
+model DetallePedido {
+  id              Int      @id @default(autoincrement())
+  pedido_id       Int
+  producto_id     Int
+  cantidad        Int      @default(1)
+  precio_unitario Float
+  pedido          Pedido   @relation(fields: [pedido_id], references: [id], onDelete: Cascade)
+  producto        Producto @relation(fields: [producto_id], references: [id], onDelete: Cascade)
+
+  @@index([pedido_id])
+  @@index([producto_id])
+}
